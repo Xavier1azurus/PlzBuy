@@ -1,19 +1,36 @@
 
-
 const feed = document.getElementById("feed");
+const toast = document.getElementById("toast");
 
 let activeCard = null;
 let savedWishes = new Set();
-let wishCount = 0;
+let currentPage = "home";
+let toastTimeout;
 
-// Open and close windows
+// Notifications
+function notify(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(toastTimeout);
+
+  toastTimeout = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2400);
+}
+
+// Modal controls
 function openModal(id) {
   document.getElementById(id).classList.add("show");
 }
 
+function closeModal(id) {
+  document.getElementById(id).classList.remove("show");
+}
+
 document.querySelectorAll("[data-close]").forEach(button => {
   button.addEventListener("click", () => {
-    document.getElementById(button.dataset.close).classList.remove("show");
+    closeModal(button.dataset.close);
   });
 });
 
@@ -25,17 +42,43 @@ document.querySelectorAll(".modal").forEach(modal => {
   });
 });
 
-// Upload buttons
-document.getElementById("uploadTop").addEventListener("click", () => {
-  openModal("uploadModal");
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    document.querySelectorAll(".modal.show").forEach(modal => {
+      modal.classList.remove("show");
+    });
+  }
 });
 
-document.getElementById("uploadBottom").addEventListener("click", () => {
-  openModal("uploadModal");
+// Create buttons
+document.getElementById("createButton").addEventListener("click", () => {
+  openModal("createModal");
 });
 
-// Like and save
+document.getElementById("mobileCreate").addEventListener("click", () => {
+  openModal("createModal");
+});
+
+// Search placeholder
+document.getElementById("mobileSearch").addEventListener("click", () => {
+  notify("Search is coming soon!");
+});
+
+// Safe text helper
+function makeElement(tag, className, content) {
+  const element = document.createElement(tag);
+
+  if (className) element.className = className;
+  if (content !== undefined) element.textContent = content;
+
+  return element;
+}
+
+// Likes, saves, comments and sharing
 function setupCard(card) {
+  if (card.dataset.initialized === "true") return;
+  card.dataset.initialized = "true";
+
   const like = card.querySelector(".like-button");
   const save = card.querySelector(".save-button");
   const comment = card.querySelector(".comment-button");
@@ -44,73 +87,113 @@ function setupCard(card) {
   const contribute = card.querySelector(".contribute-button");
 
   like.addEventListener("click", () => {
-    like.classList.toggle("liked");
-    like.querySelector("span").textContent =
-      like.classList.contains("liked") ? "♥" : "♡";
+    const liked = like.classList.toggle("liked");
+    const icon = like.querySelector(".action-icon");
+
+    icon.textContent = liked ? "♥" : "♡";
+
+    if (!like.dataset.baseCount) {
+      like.dataset.baseCount = like.querySelector("small").textContent;
+    }
+
+    const base = Number(like.dataset.baseCount.replace(/[^0-9]/g, "")) || 0;
+    const updated = liked ? base + 1 : base;
+
+    like.querySelector("small").textContent =
+      updated >= 1000
+        ? (updated / 1000).toFixed(1) + "k"
+        : updated.toString();
+
+    notify(liked ? "Added to your likes ❤️" : "Like removed");
   });
 
   save.addEventListener("click", () => {
-    save.classList.toggle("saved");
+    const isSaved = save.classList.toggle("saved");
+    const icon = save.querySelector(".action-icon");
 
-    const title = card.querySelector("h2").textContent;
+    icon.textContent = isSaved ? "▣" : "▱";
 
-    if (save.classList.contains("saved")) {
+    if (isSaved) {
       savedWishes.add(card);
-      save.querySelector("small").textContent = "Saved";
     } else {
       savedWishes.delete(card);
-      save.querySelector("small").textContent = "Save";
+    }
+
+    notify(isSaved ? "Wish saved 🔖" : "Removed from saved");
+    
+    if (currentPage === "saved" && !isSaved) {
+      card.style.display = "none";
     }
   });
 
   comment.addEventListener("click", () => {
     activeCard = card;
-    document.getElementById("commentsList").replaceChildren();
-
-    const comments = card.dataset.comments
-      ? JSON.parse(card.dataset.comments)
-      : [];
-
-    comments.forEach(addCommentToWindow);
-
+    renderComments();
     openModal("commentsModal");
   });
 
   share.addEventListener("click", async () => {
     const title = card.querySelector("h2").textContent;
+    const shareText = `${title} — PLZ BUY`;
 
-    try {
-      await navigator.clipboard.writeText(
-        `${title} - Check it out on PLZ BUY!`
-      );
-      share.querySelector("small").textContent = "Copied!";
-    } catch {
-      alert("Share this wish with your friends!");
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "PLZ BUY",
+          text: shareText
+        });
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          notify("Sharing wasn't available.");
+        }
+      }
+    } else if (navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(shareText);
+        notify("Copied! Send it to a friend.");
+      } catch {
+        notify("Sharing isn't available in this browser.");
+      }
+    } else {
+      notify("Sharing isn't available in this browser.");
     }
   });
 
   buy.addEventListener("click", () => {
-    alert(
-      "BUY THIS selected! This is a demo. Real purchases will be added with a secure payment system."
-    );
+    notify("Purchase checkout is coming soon!");
   });
 
   contribute.addEventListener("click", () => {
     activeCard = card;
     document.getElementById("contributionAmount").value = "";
+    document.querySelectorAll("[data-amount]").forEach(button => {
+      button.classList.remove("selected");
+    });
     openModal("contributeModal");
   });
 }
 
-// Set up existing wishes
+// Set up starter posts
 document.querySelectorAll(".wish-card").forEach(setupCard);
 
 // Comments
-function addCommentToWindow(comment) {
-  const item = document.createElement("div");
-  item.className = "comment";
-  item.textContent = comment;
-  document.getElementById("commentsList").appendChild(item);
+function renderComments() {
+  const list = document.getElementById("commentsList");
+  list.replaceChildren();
+
+  if (!activeCard) return;
+
+  const comments = JSON.parse(activeCard.dataset.comments || "[]");
+
+  if (comments.length === 0) {
+    list.appendChild(
+      makeElement("p", "form-note", "No comments yet. Be the first!")
+    );
+  }
+
+  comments.forEach(message => {
+    list.appendChild(makeElement("div", "comment-item", message));
+  });
 }
 
 document.getElementById("commentForm").addEventListener("submit", event => {
@@ -121,196 +204,282 @@ document.getElementById("commentForm").addEventListener("submit", event => {
 
   if (!message || !activeCard) return;
 
-  const comments = activeCard.dataset.comments
-    ? JSON.parse(activeCard.dataset.comments)
-    : [];
-
+  const comments = JSON.parse(activeCard.dataset.comments || "[]");
   comments.push(message);
+
   activeCard.dataset.comments = JSON.stringify(comments);
 
-  addCommentToWindow(message);
   input.value = "";
+  renderComments();
+  notify("Comment added!");
 });
 
-// Contributions (demo only)
+// Contribution demo
+document.querySelectorAll("[data-amount]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-amount]").forEach(item => {
+      item.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+
+    document.getElementById("contributionAmount").value =
+      button.dataset.amount;
+  });
+});
+
 document.getElementById("confirmContribution").addEventListener("click", () => {
   const amount = Number(
     document.getElementById("contributionAmount").value
   );
 
   if (!Number.isFinite(amount) || amount <= 0) {
-    alert("Please enter a valid amount.");
+    notify("Please enter a valid amount.");
     return;
   }
 
-  alert(
-    `You selected a $${amount.toFixed(2)} contribution. No payment has been made.`
-  );
-
-  document.getElementById("contributeModal").classList.remove("show");
+  notify(`$${amount.toFixed(2)} selected — demo only!`);
+  closeModal("contributeModal");
 });
 
-// Create a wish
+// Funding display
+function updateFunding(card, raised, goal) {
+  const percentage = Math.min(100, (raised / goal) * 100);
+
+  card.querySelector(".raised-text").textContent =
+    "$" + raised.toFixed(2);
+
+  card.querySelector(".goal-text").textContent =
+    "$" + goal.toFixed(2) + " goal";
+
+  card.querySelector(".funding-fill").style.width =
+    percentage + "%";
+
+  card.querySelector(".funding-percent").textContent =
+    percentage.toFixed(0) + "% funded";
+}
+
+// Create wish
 document.getElementById("wishForm").addEventListener("submit", event => {
   event.preventDefault();
 
   const title = document.getElementById("wishTitle").value.trim();
-  const price = Number(document.getElementById("wishPrice").value);
-  const description = document.getElementById("wishDescription").value.trim();
+  const goal = Number(document.getElementById("wishPrice").value);
+  const description =
+    document.getElementById("wishDescription").value.trim();
+
   const file = document.getElementById("wishMedia").files[0];
 
-  if (!title || !Number.isFinite(price) || price <= 0) {
-    alert("Please enter a wish and a valid price.");
+  if (!title || !Number.isFinite(goal) || goal <= 0 || goal > 100000) {
+    notify("Please enter a valid wish and price.");
+    return;
+  }
+
+  if (file && !file.type.startsWith("image/") &&
+      !file.type.startsWith("video/")) {
+    notify("Please select a photo or video.");
     return;
   }
 
   const card = document.createElement("article");
   card.className = "wish-card";
+  card.dataset.user = "newuser";
+  card.dataset.raised = "0";
+  card.dataset.goal = String(goal);
+  card.dataset.comments = "[]";
 
-  const media = document.createElement("div");
-  media.className = "wish-media";
+  const stage = makeElement("div", "video-stage");
 
   if (file) {
     const url = URL.createObjectURL(file);
-    const element = document.createElement(
+
+    const media = document.createElement(
       file.type.startsWith("video/") ? "video" : "img"
     );
 
-    element.src = url;
+    media.className = "wish-media";
+    media.src = url;
 
-    if (element.tagName === "VIDEO") {
-      element.controls = true;
-      element.autoplay = true;
-      element.loop = true;
-      element.muted = true;
-      element.playsInline = true;
+    if (media.tagName === "VIDEO") {
+      media.autoplay = true;
+      media.muted = true;
+      media.loop = true;
+      media.playsInline = true;
     } else {
-      element.alt = title;
+      media.alt = title;
     }
 
-    media.appendChild(element);
+    stage.appendChild(media);
   } else {
-    media.style.background = "linear-gradient(135deg, #28203e, #111)";
+    const media = makeElement("div", "wish-media");
+    media.style.background =
+      "linear-gradient(145deg, #30234a, #13121b)";
+    stage.appendChild(media);
   }
 
-  const info = document.createElement("div");
-  info.className = "wish-info";
+  stage.appendChild(makeElement("div", "media-shade"));
 
-  const tag = document.createElement("span");
-  tag.className = "tag";
-  tag.textContent = "NEW WISH";
+  const content = makeElement("div", "wish-content");
 
-  const heading = document.createElement("h2");
-  heading.textContent = title;
+  content.appendChild(
+    makeElement("span", "wish-label", "✦ SOMEONE'S WISH")
+  );
 
-  const username = document.createElement("p");
-  username.textContent = "@newuser";
+  const creator = makeElement("div", "creator");
+  const avatar = makeElement("div", "creator-avatar", "N");
+  const creatorInfo = document.createElement("div");
 
-  const progressInfo = document.createElement("div");
-  progressInfo.className = "progress-info";
+  creatorInfo.append(
+    makeElement("strong", "", "@newuser"),
+    makeElement("small", "", "Wishing for something special")
+  );
 
-  const raised = document.createElement("strong");
-  raised.textContent = "$0 raised";
+  creator.append(avatar, creatorInfo);
 
-  const goal = document.createElement("span");
-  goal.textContent = `of $${price.toFixed(2)}`;
+  content.appendChild(creator);
+  content.appendChild(makeElement("h2", "", title));
+  content.appendChild(makeElement("p", "wish-caption", description));
 
-  progressInfo.append(raised, goal);
+  const product = makeElement("div", "product-line");
+  product.append(
+    makeElement("span", "", "⌁"),
+    makeElement("span", "", title),
+    makeElement("span", "product-price", "$" + goal.toFixed(2))
+  );
 
-  const progress = document.createElement("div");
-  progress.className = "progress";
+  content.appendChild(product);
 
-  const bar = document.createElement("div");
-  bar.style.width = "0%";
-  progress.appendChild(bar);
+  const funding = makeElement("div", "funding-row");
+  const raisedBox = document.createElement("div");
 
-  const desc = document.createElement("p");
-  desc.className = "wish-description";
-  desc.textContent = description;
+  raisedBox.append(
+    makeElement("strong", "raised-text", "$0.00"),
+    makeElement("span", "", " raised")
+  );
 
-  const actions = document.createElement("div");
-  actions.className = "wish-buttons";
+  funding.append(
+    raisedBox,
+    makeElement("span", "goal-text", "$" + goal.toFixed(2) + " goal")
+  );
 
-  const buy = document.createElement("button");
-  buy.className = "buy-button";
-  buy.textContent = "BUY THIS";
+  content.appendChild(funding);
 
-  const contribute = document.createElement("button");
-  contribute.className = "contribute-button";
-  contribute.textContent = "CONTRIBUTE";
+  const track = makeElement("div", "funding-track");
+  track.appendChild(makeElement("div", "funding-fill"));
+  content.appendChild(track);
 
-  actions.append(buy, contribute);
-  info.append(tag, heading, username, progressInfo, progress, desc, actions);
-  media.appendChild(info);
+  content.appendChild(makeElement("div", "funding-percent", "0% funded"));
 
-  const social = document.createElement("div");
-  social.className = "social-actions";
+  const purchase = makeElement("div", "purchase-actions");
+  purchase.append(
+    makeElement("button", "buy-button", "Buy this ↗"),
+    makeElement("button", "contribute-button", "Contribute")
+  );
 
-  const socialButtons = [
-    ["like-button", "♡", "Like"],
-    ["save-button", "🔖", "Save"],
-    ["comment-button", "💬", "Comment"],
+  content.appendChild(purchase);
+  stage.appendChild(content);
+
+  const rail = makeElement("div", "action-rail");
+
+  const actions = [
+    ["like-button", "♡", "0"],
+    ["comment-button", "●", "Comments"],
+    ["save-button", "▱", "Save"],
     ["share-button", "↗", "Share"]
   ];
 
-  socialButtons.forEach(([className, symbol, label]) => {
-    const button = document.createElement("button");
-    button.className = `social-button ${className}`;
+  actions.forEach(([className, symbol, label]) => {
+    const button = makeElement("button", `action-button ${className}`);
+    button.setAttribute("aria-label", label);
 
-    const icon = document.createElement("span");
-    icon.textContent = symbol;
+    button.append(
+      makeElement("span", "action-icon", symbol),
+      makeElement("small", "", label)
+    );
 
-    const small = document.createElement("small");
-    small.textContent = label;
-
-    button.append(icon, small);
-    social.appendChild(button);
+    rail.appendChild(button);
   });
 
-  card.append(media, social);
+  rail.appendChild(makeElement("div", "rail-avatar", "N"));
+
+  card.append(stage, rail);
 
   feed.prepend(card);
   setupCard(card);
 
-  card.scrollIntoView({ behavior: "smooth" });
-
   document.getElementById("wishForm").reset();
-  document.getElementById("uploadModal").classList.remove("show");
+  closeModal("createModal");
 
-  wishCount++;
-  alert("Your wish has been posted!");
+  currentPage = "home";
+  setPage("home");
+
+  notify("Your wish has been added to this demo!");
+  card.scrollIntoView({ behavior: "smooth" });
 });
 
-// Submit wish form
-document.getElementById("wishForm").addEventListener("reset", () => {
-  // Keep the form ready for the next wish.
-});
+// Navigation
+function setPage(page) {
+  currentPage = page;
 
-// Bottom navigation
-document.querySelectorAll(".nav-button").forEach(button => {
+  document.querySelectorAll(".nav-link, .mobile-nav-item").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+
+  document.querySelectorAll(".wish-card").forEach(card => {
+    let show = true;
+
+    if (page === "saved") {
+      show = savedWishes.has(card);
+    }
+
+    if (page === "following") {
+      show = false;
+    }
+
+    card.style.display = show ? "" : "none";
+  });
+
+  if (page === "saved" && savedWishes.size === 0) {
+    notify("You haven't saved any wishes yet.");
+  }
+
+  if (page === "following") {
+    notify("Following feed is coming soon!");
+  }
+
+  if (page === "profile") {
+    notify("Your profile is coming soon!");
+  }
+
+  if (page === "discover") {
+    notify("Discover is coming soon!");
+  }
+
+  feed.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll("[data-page]").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".nav-button").forEach(nav => {
-      nav.classList.remove("active");
+    setPage(button.dataset.page);
+  });
+});
+
+// Following / For You tabs
+document.querySelectorAll("[data-feed]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-feed]").forEach(tab => {
+      tab.classList.remove("active");
     });
 
     button.classList.add("active");
 
-    const page = button.dataset.page;
-
-    if (page === "saved") {
-      document.querySelectorAll(".wish-card").forEach(card => {
-        card.style.display = savedWishes.has(card) ? "block" : "none";
-      });
-    } else if (page === "home" || page === "discover") {
-      document.querySelectorAll(".wish-card").forEach(card => {
-        card.style.display = "block";
-      });
-
-      if (page === "home") {
-        feed.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    } else if (page === "profile") {
-      alert("Your PLZ BUY profile is coming soon!");
-    }
+    notify(
+      button.dataset.feed === "foryou"
+        ? "Showing the For You feed"
+        : "Following feed is coming soon!"
+    );
   });
 });
+
+// Initial setup
+setPage("home");
