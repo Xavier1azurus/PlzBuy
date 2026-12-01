@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Overflow</title>
+  <meta name="description" content="Overflow pools gifts from people with surplus money and splits each gift equally among every member. Overflow keeps 10%.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top">Overflow</a>
+  <nav class="nav" aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#fee">The 10%</a>
+    <a href="#ledger">Ledger</a>
+    <a class="btn btn-ghost" href="#join">Join as a member</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <h1>More money than you can spend? Share it with everyone.</h1>
+      <p class="lede">Overflow pools gifts from people with surplus wealth and splits every gift equally among all members. We keep 10% of each gift. Members receive the other 90%.</p>
+      <p class="lede-small">Try the amount on the right. You see every dollar before you give.</p>
+    </div>
+
+    <div class="banknote" aria-labelledby="calc-title">
+      <span class="denom tl" id="denom-tl" aria-hidden="true">$100,000</span>
+      <span class="denom br" id="denom-br" aria-hidden="true">$100,000</span>
+
+      <div class="note-head">
+        <h2 id="calc-title">Try a gift</h2>
+        <div class="seal" aria-hidden="true"><span>10%</span><small>kept</small></div>
+      </div>
+
+      <label class="field-label" for="amount">Gift amount</label>
+      <div class="amount-wrap">
+        <span aria-hidden="true">$</span>
+        <input id="amount" inputmode="numeric" autocomplete="off" value="100,000" aria-describedby="amount-hint">
+      </div>
+      <p class="hint" id="amount-hint" role="status"></p>
+
+      <div class="chips" role="group" aria-label="Quick amounts">
+        <button type="button" class="chip" data-amt="10000">$10,000</button>
+        <button type="button" class="chip" data-amt="100000">$100,000</button>
+        <button type="button" class="chip" data-amt="1000000">$1,000,000</button>
+      </div>
+
+      <dl class="rows">
+        <div><dt>Overflow keeps (10%)</dt><dd id="r-fee"></dd></div>
+        <div><dt>Shared with members (90%)</dt><dd id="r-shared"></dd></div>
+        <div><dt>Members in the circle</dt><dd id="r-members"></dd></div>
+      </dl>
+
+      <div class="bar" aria-hidden="true"><i class="bar-fee"></i><i class="bar-shared"></i></div>
+
+      <div class="per">
+        <span>Each member receives</span>
+        <strong id="r-per"></strong>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-block" id="give-open">Give this amount</button>
+    </div>
+  </section>
+
+  <!-- Circle -->
+  <section class="circle" id="circle" aria-labelledby="circle-title">
+    <div class="wrap">
+      <h2 id="circle-title">Every dot is a slice of the circle</h2>
+      <p class="circle-copy">When a gift lands, it is divided by the number of members. Each dot lights up as its share arrives.</p>
+
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <p class="dots-caption" id="dots-caption"></p>
+
+      <dl class="stats">
+        <div><dt>Members</dt><dd id="s-members"></dd></div>
+        <div><dt>Given so far</dt><dd id="s-given"></dd></div>
+        <div><dt>Shared with members</dt><dd id="s-shared"></dd></div>
+        <div><dt>Kept by Overflow</dt><dd id="s-fee"></dd></div>
+      </dl>
+      <p class="demo-note">Sample figures from the demo.</p>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how wrap" id="how" aria-labelledby="how-title">
+    <h2 id="how-title">How a gift moves</h2>
+    <ol class="steps">
+      <li>
+        <span class="step-n" aria-hidden="true">1</span>
+        <h3>You give</h3>
+        <p>Choose an amount and confirm. The 10% fee is shown before you pay.</p>
+      </li>
+      <li>
+        <span class="step-n" aria-hidden="true">2</span>
+        <h3>We split it</h3>
+        <p>Overflow keeps 10%. The other 90% is divided equally by the number of members.</p>
+      </li>
+      <li>
+        <span class="step-n" aria-hidden="true">3</span>
+        <h3>Members receive</h3>
+        <p>Each member's share is added to their balance. No member gets more than another.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Fee -->
+  <section class="fee wrap" id="fee" aria-labelledby="fee-title">
+    <div class="fee-copy">
+      <h2 id="fee-title">The 10%, in full</h2>
+      <p>This is the only charge. Nothing is taken from members, and there are no hidden fees. Here is how it looks at three sizes.</p>
+    </div>
+    <div class="table-wrap" role="region" aria-label="Fee examples" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">Gift</th><th scope="col">Overflow keeps</th><th scope="col">Shared with members</th><th scope="col">Each member</th></tr>
+        </thead>
+        <tbody id="fee-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Ledger -->
+  <section class="ledger wrap" id="ledger" aria-labelledby="ledger-title">
+    <h2 id="ledger-title">Recent gifts</h2>
+    <p class="demo-note">Sample gifts. Your demo gifts appear here too.</p>
+    <div class="table-wrap" role="region" aria-label="Recent gifts" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">When</th><th scope="col">Giver</th><th scope="col">Gift</th><th scope="col">Overflow kept</th><th scope="col">Each member</th></tr>
+        </thead>
+        <tbody id="ledger-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Join -->
+  <section class="join" id="join" aria-labelledby="join-title">
+    <div class="wrap join-inner">
+      <div>
+        <h2 id="join-title">Receive a share</h2>
+        <p>Membership is free. One person gets one membership, so every share stays equal.</p>
+      </div>
+
+      <form id="join-form" class="join-form" novalidate>
+        <label class="field-label" for="join-name">Name</label>
+        <input id="join-name" type="text" maxlength="40" autocomplete="name" required>
+        <label class="field-label" for="join-email">Email</label>
+        <input id="join-email" type="email" autocomplete="email" required>
+        <p class="hint" id="join-error" role="alert"></p>
+        <button type="submit" class="btn btn-primary">Join the circle</button>
+      </form>
+
+      <div id="member-card" class="member-card" hidden>
+        <p class="member-hello">Member: <strong id="member-name"></strong></p>
+        <p class="member-label">Your share so far</p>
+        <p class="member-balance" id="member-balance"></p>
+        <p class="member-note">Your share of the next gift lands here.</p>
+        <button type="button" class="btn btn-ghost" id="leave-btn">Leave the circle</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fine print -->
+  <section class="fine wrap" aria-labelledby="fine-title">
+    <h2 id="fine-title">What this prototype is</h2>
+    <div class="fine-cols">
+      <p>This site runs in your browser with sample data. No card is charged and no money moves. Your demo gifts and membership are saved on this device only.</p>
+      <p>To take real gifts you need a licensed payment processor, identity checks so each member is one real person, and legal review in every place you operate.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <span class="brand">Overflow</span>
+    <button type="button" class="link-btn" id="reset-btn">Reset demo data</button>
+  </div>
+</footer>
+
+<!-- Give dialog -->
+<dialog id="give-dialog" aria-labelledby="give-title">
+  <form id="give-form">
+    <h2 id="give-title">Confirm your gift</h2>
+    <dl class="rows" id="give-rows"></dl>
+    <label class="field-label" for="giver-name">Name on the ledger</label>
+    <input id="giver-name" type="text" maxlength="40" placeholder="Leave empty to give anonymously" autocomplete="name">
+    <p class="hint">Demo mode. No card is charged.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="give-cancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="give-confirm">Give</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
