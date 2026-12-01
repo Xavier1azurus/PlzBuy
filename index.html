@@ -4,322 +4,234 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#08080b">
-  <title>PLZ BUY — Make someone's wish happen</title>
+  <meta name="theme-color" content="#050505">
+  <title>PLZ BUY — Make wishes happen</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
 
   <header class="mobile-header">
-    <a class="brand" href="#" aria-label="PLZ BUY home">
-      plz<span>buy</span><i>.</i>
-    </a>
-    <button class="mobile-search" id="mobileSearch" aria-label="Search">⌕</button>
+    <button class="icon-button" id="mobile-menu" aria-label="Open menu">☰</button>
+    <a class="brand" href="#">PLZ<span>BUY</span><i>.</i></a>
+    <button class="icon-button" id="mobile-search" aria-label="Search">⌕</button>
   </header>
 
-  <aside class="sidebar">
-    <a class="brand desktop-brand" href="#">
-      plz<span>buy</span><i>.</i>
-    </a>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#">PLZ<span>BUY</span><i>.</i></a>
+    <p class="sidebar-label">DISCOVER</p>
 
-    <button class="nav-link active" data-page="home">
-      <span class="nav-icon">⌂</span> For You
+    <button class="nav-item active" data-page="home">
+      <span>⌂</span> For You
     </button>
-    <button class="nav-link" data-page="discover">
-      <span class="nav-icon">⌕</span> Discover
+    <button class="nav-item" data-page="following">
+      <span>♡</span> Following
     </button>
-    <button class="nav-link" data-page="following">
-      <span class="nav-icon">♧</span> Following
+    <button class="nav-item" data-page="discover">
+      <span>⌕</span> Discover
     </button>
-
-    <div class="sidebar-divider"></div>
-
-    <p class="sidebar-label">YOUR STUFF</p>
-    <button class="nav-link" data-page="saved">
-      <span class="nav-icon">▱</span> Saved wishes
-    </button>
-    <button class="nav-link" data-page="profile">
-      <span class="nav-icon">◉</span> Your profile
+    <button class="nav-item" data-page="saved">
+      <span>▱</span> Saved wishes
     </button>
 
     <div class="sidebar-divider"></div>
+    <p class="sidebar-label">YOUR SPACE</p>
 
-    <button class="create-button" id="createButton">
+    <button class="nav-item" data-page="profile">
+      <span>◉</span> Your profile
+    </button>
+    <button class="nav-item create-nav" id="create-open">
       <span>＋</span> Create a wish
     </button>
 
     <div class="sidebar-bottom">
-      <p>Make someone's day.</p>
-      <span>PLZ BUY © 2026</span>
+      <div class="sidebar-note">
+        <span class="note-dot"></span>
+        Make someone's day.
+      </div>
+      <p>PLZ BUY © 2026</p>
     </div>
   </aside>
 
   <main class="main">
-    <div class="feed-header">
-      <div class="feed-tabs">
+    <div class="topbar">
+      <div class="top-tabs">
         <button class="feed-tab" data-feed="following">Following</button>
-        <button class="feed-tab active" data-feed="foryou">For You</button>
+        <button class="feed-tab selected" data-feed="for-you">For You</button>
       </div>
-      <div class="feed-header-right">
-        <span class="live-dot"></span>
-        <span>PLZ BUY COMMUNITY</span>
+      <div class="top-actions">
+        <label class="search-box">
+          <span>⌕</span>
+          <input id="search-input" type="search" placeholder="Search wishes...">
+        </label>
+        <button class="create-button" id="top-create">＋ Create</button>
       </div>
     </div>
 
-    <section class="feed" id="feed" aria-label="Wish feed">
-
-      <article class="wish-card"
-        data-user="alexwishes"
-        data-raised="75"
-        data-goal="150"
-        data-comments="[]">
-
+    <section class="feed" id="feed">
+      <article class="wish-card" data-id="1" data-user="sarah" data-category="fashion"
+        data-comments='[{"user":"alex","text":"These are so cool!"},{"user":"mia","text":"Hope you get them!"}]'>
         <div class="video-stage">
-          <img
-            class="wish-media"
-            src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1200"
-            alt="Watch wish">
-
+          <img class="wish-media" src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1100&q=85" alt="Red sneakers">
           <div class="media-shade"></div>
+          <div class="video-tag">WISH OF THE DAY</div>
 
-          <div class="wish-content">
-            <span class="wish-label">✦ SOMEONE'S WISH</span>
-            <div class="creator">
-              <div class="creator-avatar">A</div>
+          <div class="wish-overlay">
+            <div class="creator-line">
+              <div class="avatar">S</div>
               <div>
-                <strong>@alexwishes</strong>
-                <small>Wishing for something special</small>
+                <strong>@sarah</strong>
+                <small>Fashion · 2 hours ago</small>
               </div>
+              <button class="follow-button">Follow +</button>
             </div>
-
-            <h2>I really want this watch ⌚</h2>
-            <p class="wish-caption">
-              I've wanted this for ages. Any help would mean so much!
-            </p>
-
-            <div class="product-line">
-              <span>⌁</span>
-              <span>My dream watch</span>
-              <span class="product-price">$150</span>
+            <h1>These are my dream sneakers 👟</h1>
+            <p>Been wanting these forever. Help me make it happen!</p>
+            <div class="goal-line">
+              <strong>$30</strong><span> raised of $100</span>
+              <strong class="goal-percent">30%</strong>
             </div>
-
-            <div class="funding-row">
-              <div>
-                <strong class="raised-text">$75</strong>
-                <span> raised</span>
-              </div>
-              <span class="goal-text">$150 goal</span>
-            </div>
-
-            <div class="funding-track">
-              <div class="funding-fill" style="width:50%"></div>
-            </div>
-
-            <div class="funding-percent">50% funded</div>
-
-            <div class="purchase-actions">
-              <button class="buy-button">Buy this <span>↗</span></button>
-              <button class="contribute-button">Contribute</button>
+            <div class="progress-track"><div class="progress-fill" style="width:30%"></div></div>
+            <div class="wish-buttons">
+              <button class="buy-button">BUY THIS <span>↗</span></button>
+              <button class="contribute-button">CONTRIBUTE <span>＋</span></button>
             </div>
           </div>
         </div>
 
         <div class="action-rail">
-          <button class="action-button like-button" aria-label="Like wish">
-            <span class="action-icon">♡</span>
-            <small>1.2k</small>
-          </button>
-          <button class="action-button comment-button" aria-label="Comments">
-            <span class="action-icon">●</span>
-            <small>Comments</small>
-          </button>
-          <button class="action-button save-button" aria-label="Save wish">
-            <span class="action-icon">▱</span>
-            <small>Save</small>
-          </button>
-          <button class="action-button share-button" aria-label="Share wish">
-            <span class="action-icon">↗</span>
-            <small>Share</small>
-          </button>
-          <div class="rail-avatar">A</div>
+          <button class="action-button like-button"><span class="action-icon">♥</span><small>Like</small></button>
+          <button class="action-button comment-button"><span class="action-icon">●</span><small>Comment</small></button>
+          <button class="action-button save-button"><span class="action-icon">▱</span><small>Save</small></button>
+          <button class="action-button share-button"><span class="action-icon">↗</span><small>Share</small></button>
         </div>
       </article>
 
-      <article class="wish-card"
-        data-user="sarah123"
-        data-raised="30"
-        data-goal="100"
-        data-comments="[]">
-
+      <article class="wish-card" data-id="2" data-user="noah" data-category="tech"
+        data-comments='[{"user":"james","text":"That would be awesome!"}]'>
         <div class="video-stage">
-          <img
-            class="wish-media"
-            src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1200"
-            alt="Sneaker wish">
-
+          <img class="wish-media" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1100&q=85" alt="Headphones">
           <div class="media-shade"></div>
+          <div class="video-tag">TRENDING</div>
 
-          <div class="wish-content">
-            <span class="wish-label">✦ NEW WISH</span>
-            <div class="creator">
-              <div class="creator-avatar pink">S</div>
+          <div class="wish-overlay">
+            <div class="creator-line">
+              <div class="avatar avatar-blue">N</div>
               <div>
-                <strong>@sarah123</strong>
-                <small>Wishing for something special</small>
+                <strong>@noah</strong>
+                <small>Tech · 5 hours ago</small>
               </div>
+              <button class="follow-button">Follow +</button>
             </div>
-
-            <h2>My dream sneakers 👟</h2>
-            <p class="wish-caption">
-              Saving up for these. Thank you for supporting me!
-            </p>
-
-            <div class="product-line">
-              <span>⌁</span>
-              <span>New sneakers</span>
-              <span class="product-price">$100</span>
+            <h1>New headphones would be amazing 🎧</h1>
+            <p>Saving up for these. Every little bit helps!</p>
+            <div class="goal-line">
+              <strong>$75</strong><span> raised of $150</span>
+              <strong class="goal-percent">50%</strong>
             </div>
-
-            <div class="funding-row">
-              <div>
-                <strong class="raised-text">$30</strong>
-                <span> raised</span>
-              </div>
-              <span class="goal-text">$100 goal</span>
-            </div>
-
-            <div class="funding-track">
-              <div class="funding-fill" style="width:30%"></div>
-            </div>
-
-            <div class="funding-percent">30% funded</div>
-
-            <div class="purchase-actions">
-              <button class="buy-button">Buy this <span>↗</span></button>
-              <button class="contribute-button">Contribute</button>
+            <div class="progress-track"><div class="progress-fill blue-fill" style="width:50%"></div></div>
+            <div class="wish-buttons">
+              <button class="buy-button">BUY THIS <span>↗</span></button>
+              <button class="contribute-button">CONTRIBUTE <span>＋</span></button>
             </div>
           </div>
         </div>
 
         <div class="action-rail">
-          <button class="action-button like-button" aria-label="Like wish">
-            <span class="action-icon">♡</span>
-            <small>845</small>
-          </button>
-          <button class="action-button comment-button" aria-label="Comments">
-            <span class="action-icon">●</span>
-            <small>Comments</small>
-          </button>
-          <button class="action-button save-button" aria-label="Save wish">
-            <span class="action-icon">▱</span>
-            <small>Save</small>
-          </button>
-          <button class="action-button share-button" aria-label="Share wish">
-            <span class="action-icon">↗</span>
-            <small>Share</small>
-          </button>
-          <div class="rail-avatar pink">S</div>
+          <button class="action-button like-button"><span class="action-icon">♥</span><small>Like</small></button>
+          <button class="action-button comment-button"><span class="action-icon">●</span><small>Comment</small></button>
+          <button class="action-button save-button"><span class="action-icon">▱</span><small>Save</small></button>
+          <button class="action-button share-button"><span class="action-icon">↗</span><small>Share</small></button>
         </div>
       </article>
-
     </section>
   </main>
 
   <nav class="mobile-nav">
-    <button class="mobile-nav-item active" data-page="home">
-      <span>⌂</span><small>Home</small>
-    </button>
-    <button class="mobile-nav-item" data-page="discover">
-      <span>⌕</span><small>Discover</small>
-    </button>
-    <button class="mobile-create" id="mobileCreate">
-      <span>＋</span>
-    </button>
-    <button class="mobile-nav-item" data-page="saved">
-      <span>▱</span><small>Saved</small>
-    </button>
-    <button class="mobile-nav-item" data-page="profile">
-      <span>◉</span><small>Profile</small>
-    </button>
+    <button data-page="home" class="mobile-nav-item active"><span>⌂</span>Home</button>
+    <button data-page="discover" class="mobile-nav-item"><span>⌕</span>Discover</button>
+    <button id="mobile-create" class="mobile-create"><span>＋</span></button>
+    <button data-page="saved" class="mobile-nav-item"><span>▱</span>Saved</button>
+    <button data-page="profile" class="mobile-nav-item"><span>◉</span>Profile</button>
   </nav>
 
-  <!-- Create wish -->
-  <div class="modal" id="createModal">
-    <div class="modal-panel">
-      <button class="modal-close" data-close="createModal">×</button>
-      <div class="modal-heading">
-        <span class="modal-kicker">SHARE YOUR WISH</span>
-        <h2>What do you want?</h2>
-        <p>Tell the PLZ BUY community what you've been dreaming of.</p>
-      </div>
-
-      <form id="wishForm">
-        <label for="wishTitle">Wish title</label>
-        <input id="wishTitle" maxlength="90" placeholder="I really want..." required>
-
-        <label for="wishPrice">How much does it cost?</label>
-        <div class="price-input">
-          <span>$</span>
-          <input id="wishPrice" type="number" min="1" max="100000" step="0.01" placeholder="150.00" required>
+  <!-- CREATE WISH MODAL -->
+  <div class="modal-backdrop" id="create-modal">
+    <div class="modal">
+      <button class="modal-close" data-close="create-modal">×</button>
+      <p class="eyebrow">SHARE YOUR WISH</p>
+      <h2>Create a wish</h2>
+      <form id="create-form">
+        <label>What do you want?
+          <input id="wish-title" required maxlength="90" placeholder="I really want...">
+        </label>
+        <label>Tell everyone why
+          <textarea id="wish-description" required maxlength="220" placeholder="Share your story..."></textarea>
+        </label>
+        <div class="form-row">
+          <label>Price ($)
+            <input id="wish-price" type="number" min="1" max="100000" required placeholder="100">
+          </label>
+          <label>Category
+            <select id="wish-category">
+              <option>Everything</option>
+              <option>Tech</option>
+              <option>Fashion</option>
+              <option>Gaming</option>
+              <option>Sports</option>
+              <option>Other</option>
+            </select>
+          </label>
         </div>
-
-        <label for="wishDescription">Tell us about it</label>
-        <textarea id="wishDescription" maxlength="400" placeholder="Why would this make your day?"></textarea>
-
-        <label for="wishMedia">Add a photo or video</label>
-        <input id="wishMedia" type="file" accept="image/*,video/*">
-
-        <p class="form-note">Your first post will be a local demo, not publicly uploaded.</p>
-        <button class="primary-button" type="submit">Post my wish →</button>
+        <label>Add a photo or video
+          <input id="wish-media-input" type="file" accept="image/*,video/*">
+        </label>
+        <p class="form-hint">This prototype displays your post in this browser only.</p>
+        <button class="primary-button full-button" type="submit">POST MY WISH ↗</button>
       </form>
     </div>
   </div>
 
-  <!-- Contribution -->
-  <div class="modal" id="contributeModal">
-    <div class="modal-panel compact">
-      <button class="modal-close" data-close="contributeModal">×</button>
-      <div class="modal-heading">
-        <span class="modal-kicker">MAKE A DIFFERENCE</span>
-        <h2>Help make it happen.</h2>
-        <p>Choose an amount to contribute to this wish.</p>
-      </div>
-
-      <div class="amount-options">
-        <button data-amount="5">$5</button>
-        <button data-amount="10">$10</button>
-        <button data-amount="25">$25</button>
-        <button data-amount="50">$50</button>
-      </div>
-      <label for="contributionAmount">Custom amount</label>
-      <div class="price-input">
-        <span>$</span>
-        <input id="contributionAmount" type="number" min="1" step="0.01" placeholder="Enter amount">
-      </div>
-      <button class="primary-button" id="confirmContribution">Continue</button>
-      <p class="form-note centered">Demo only. No money is collected or transferred.</p>
+  <!-- CONTRIBUTION MODAL -->
+  <div class="modal-backdrop" id="contribute-modal">
+    <div class="modal small-modal">
+      <button class="modal-close" data-close="contribute-modal">×</button>
+      <p class="eyebrow">MAKE IT HAPPEN</p>
+      <h2>Contribute to this wish</h2>
+      <p class="modal-description" id="contribute-title"></p>
+      <label>Choose an amount
+        <div class="amount-options">
+          <button type="button" data-amount="5">$5</button>
+          <button type="button" data-amount="10">$10</button>
+          <button type="button" data-amount="20">$20</button>
+          <button type="button" data-amount="50">$50</button>
+        </div>
+      </label>
+      <label>Custom amount ($)
+        <input id="custom-amount" type="number" min="1" max="10000" placeholder="Enter amount">
+      </label>
+      <button class="primary-button full-button" id="demo-contribute">CONTINUE</button>
+      <p class="form-hint">Demo only — no money is collected or transferred.</p>
     </div>
   </div>
 
-  <!-- Comments -->
-  <div class="modal" id="commentsModal">
-    <div class="modal-panel compact">
-      <button class="modal-close" data-close="commentsModal">×</button>
-      <div class="modal-heading">
-        <span class="modal-kicker">COMMUNITY</span>
-        <h2>Comments</h2>
-      </div>
-      <div class="comments-list" id="commentsList"></div>
-      <form id="commentForm" class="comment-form">
-        <input id="commentInput" maxlength="300" placeholder="Add a comment..." required>
-        <button type="submit">Send</button>
+  <!-- COMMENTS MODAL -->
+  <div class="modal-backdrop" id="comments-modal">
+    <div class="modal comments-modal">
+      <button class="modal-close" data-close="comments-modal">×</button>
+      <p class="eyebrow">THE COMMUNITY</p>
+      <h2>Comments</h2>
+      <div class="comments-list" id="comments-list"></div>
+      <form id="comment-form" class="comment-form">
+        <input id="comment-input" required maxlength="180" placeholder="Add a comment...">
+        <button class="primary-button" type="submit">SEND</button>
       </form>
     </div>
   </div>
 
-  <div class="toast" id="toast" role="status"></div>
-
+  <div class="toast" id="toast"></div>
   <script src="script.js"></script>
 </body>
 </html>
-
